@@ -1,0 +1,7 @@
+Google Sans Flex (src/main/assets/GoogleSansFlex.ttf)
+
+Copyright 2015 Google LLC. All Rights Reserved.
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org
+
+https://openfontlicense.org

@@ -1,0 +1,24 @@
+<!-- A rigatoni tube, tilted. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:pivotX="54" android:pivotY="54" android:rotation="-38">
+        <path android:pathData="M31,37 H76 A8,17 0 0 1 76,71 H31 A8,17 0 0 1 31,37 Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="linear" android:startX="54" android:startY="37" android:endX="54" android:endY="71">
+                    <item android:offset="0" android:color="#FFFFE29A" />
+                    <item android:offset="0.55" android:color="#FFFFC54D" />
+                    <item android:offset="1" android:color="#FFE59A1F" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path android:strokeColor="#FFD98E17" android:strokeWidth="2" android:strokeLineCap="round"
+            android:pathData="M38,44 H72 M39,51 H70 M39,57.5 H70 M38,64 H72" />
+        <path android:strokeColor="#66FFF4CF" android:strokeWidth="1.6" android:strokeLineCap="round"
+            android:pathData="M39,41 H71 M40,48 H69 M40,54.5 H68 M40,61 H69" />
+        <path android:fillColor="#FFFFD775" android:pathData="M31,37 A8,17 0 1 1 31,71 A8,17 0 1 1 31,37 Z" />
+        <path android:fillColor="#FF8A3A0C" android:pathData="M31,43 A5.2,11 0 1 1 31,65 A5.2,11 0 1 1 31,43 Z" />
+        <path android:fillColor="#FF5E2306" android:pathData="M32.2,45.5 A3.9,8.5 0 1 1 32.2,62.5 A3.9,8.5 0 1 1 32.2,45.5 Z" />
+    </group>
+    <path android:fillColor="#FFFFFFFF" android:pathData="M78,26 L79.8,32.2 L86,34 L79.8,35.8 L78,42 L76.2,35.8 L70,34 L76.2,32.2 Z" />
+    <path android:fillColor="#CCFFFFFF" android:pathData="M31,72 L32.2,76 L36.2,77.2 L32.2,78.4 L31,82.4 L29.8,78.4 L25.8,77.2 L29.8,76 Z" />
+</vector>
