@@ -47,3 +47,5 @@ The APK ends up in `build/outputs/apk/release/`, signed with your debug key. A b
 ## Credits
 
 [Google Sans Flex](https://fonts.google.com/specimen/Google+Sans+Flex) is by Google, under the SIL Open Font License 1.1. See `FONT-LICENSE.txt`.
+
+The 3D Android robot in the app icon is a render by the [Android Open Source Project](https://source.android.com), modified to hold a wrench. The Android robot is reproduced and modified from work created and shared by Google and used according to terms described in the [Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/).

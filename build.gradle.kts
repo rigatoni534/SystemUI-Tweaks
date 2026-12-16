@@ -12,8 +12,8 @@ android {
         applicationId = "local.rigatoni.tweaks"
         minSdk = 31
         targetSdk = 32
-        versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 17
-        versionName = findProperty("versionName") as String? ?: "2.0"
+        versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 18
+        versionName = findProperty("versionName") as String? ?: "2.1"
     }
 
     buildTypes {
