@@ -2,6 +2,7 @@ package local.rigatoni.tweaks;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
 
 /** Every option the module has. The app edits these and sends them to SystemUI, which keeps its own copy. */
 public final class Config {
@@ -92,6 +93,11 @@ public final class Config {
 
     public static String text(SharedPreferences prefs, String key) {
         return prefs.getString(key, "").trim();
+    }
+
+    /** Android 15+ rejects dimension resources in fabricated overlays. */
+    public static boolean supportsSizeOverlays() {
+        return Build.VERSION.SDK_INT < 35;
     }
 
     public static void putExtras(Intent intent, SharedPreferences prefs) {

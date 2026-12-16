@@ -28,7 +28,13 @@ final class Aura {
     private static final long STARTED_AT = SystemClock.uptimeMillis();
 
     static void onBattery(View meter) {
-        boolean now = XposedHelpers.getBooleanField(meter, "mCharging");
+        boolean now;
+        try {
+            now = XposedHelpers.getBooleanField(meter, "mCharging");
+        } catch (Throwable t) {
+            Object state = XposedHelpers.getObjectField(meter, "mBatteryState");
+            now = state != null && XposedHelpers.getBooleanField(state, "pluggedIn");
+        }
         Boolean before = PLUGGED.put(meter, now);
         // Only a real change from unplugged counts, not the first report a new view gets.
         if (!now || before == null || before || SystemClock.uptimeMillis() - STARTED_AT < 10000) return;

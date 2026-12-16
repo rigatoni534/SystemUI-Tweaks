@@ -9,9 +9,19 @@ final class HookUtil {
     private HookUtil() {
     }
 
-    static boolean attach(ClassLoader classLoader, String className, String methodName, XC_MethodHook hook) {
+    static Class<?> find(ClassLoader classLoader, String className) {
         try {
-            Object hooks = XposedBridge.hookAllMethods(XposedHelpers.findClass(className, classLoader), methodName, hook);
+            return Class.forName(className, false, classLoader);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    static boolean attach(ClassLoader classLoader, String className, String methodName, XC_MethodHook hook) {
+        Class<?> type = find(classLoader, className);
+        if (type == null) return false;
+        try {
+            Object hooks = XposedBridge.hookAllMethods(type, methodName, hook);
             return hooks instanceof Collection && !((Collection<?>) hooks).isEmpty();
         } catch (Throwable th) {
             XposedBridge.log(th);
@@ -20,8 +30,10 @@ final class HookUtil {
     }
 
     static boolean attachMethod(ClassLoader classLoader, String className, String methodName, Class<?> paramType, XC_MethodHook hook) {
+        Class<?> type = find(classLoader, className);
+        if (type == null) return false;
         try {
-            XposedHelpers.findAndHookMethod(XposedHelpers.findClass(className, classLoader), methodName, paramType, hook);
+            XposedHelpers.findAndHookMethod(type, methodName, paramType, hook);
             return true;
         } catch (Throwable th) {
             XposedBridge.log(th);

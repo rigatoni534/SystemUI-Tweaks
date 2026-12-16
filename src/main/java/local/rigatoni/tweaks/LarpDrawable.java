@@ -40,6 +40,12 @@ final class LarpDrawable extends Drawable {
         invalidateSelf();
     }
 
+    /** Just the generation text, leaving strength/warning/wifi as they were: for reacting to the active network changing, independent of whichever bind call last touched this icon. */
+    void setLabel(String text) {
+        label = text;
+        invalidateSelf();
+    }
+
     private float barsLeft() {
         return withWifi ? size * 1.12f : 0;
     }

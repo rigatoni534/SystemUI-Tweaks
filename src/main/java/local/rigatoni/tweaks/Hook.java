@@ -17,6 +17,8 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 
 public class Hook implements IXposedHookLoadPackage {
     private boolean started;
+    private boolean attachHooked;
+    private boolean settingsHooked;
 
     interface Task {
         void run() throws Throwable;
@@ -25,18 +27,32 @@ public class Hook implements IXposedHookLoadPackage {
     @Override
     public void handleLoadPackage(XC_LoadPackage.LoadPackageParam loadPackageParam) throws Throwable {
         if ("com.android.systemui".equals(loadPackageParam.packageName)) {
-            final ClassLoader classLoader = loadPackageParam.classLoader;
-            XposedBridge.hookAllMethods(XposedHelpers.findClass("com.android.systemui.SystemUIApplication", classLoader), "onCreate", new XC_MethodHook() {
-                @Override
-                protected void beforeHookedMethod(MethodHookParam param) {
-                    try {
-                        Hook.this.start((Context) param.thisObject, classLoader);
-                    } catch (Throwable th) {
-                        XposedBridge.log(th);
-                    }
+            synchronized (this) {
+                if (!attachHooked) {
+                    XposedHelpers.findAndHookMethod(Application.class, "attach", Context.class, new XC_MethodHook() {
+                        @Override
+                        protected void afterHookedMethod(MethodHookParam param) {
+                            Context context = (Context) param.args[0];
+                            if (context == null || !"com.android.systemui".equals(context.getPackageName())) {
+                                return;
+                            }
+                            try {
+                                Hook.this.start(context, context.getClassLoader());
+                            } catch (Throwable th) {
+                                XposedBridge.log(th);
+                            }
+                        }
+                    });
+                    attachHooked = true;
                 }
-            });
+            }
         } else if ("com.android.settings".equals(loadPackageParam.packageName)) {
+            synchronized (this) {
+                if (settingsHooked) {
+                    return;
+                }
+                settingsHooked = true;
+            }
             try {
                 SettingsApp.hook(loadPackageParam.classLoader);
             } catch (Throwable th) {
@@ -77,7 +93,7 @@ public class Hook implements IXposedHookLoadPackage {
             attempt(new Task() {
                 @Override
                 public void run() {
-                    StatusIcons.hook(classLoader);
+                    StatusIcons.hook(context, classLoader);
                 }
             });
         }

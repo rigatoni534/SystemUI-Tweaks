@@ -20,10 +20,17 @@ internal class Page(val title: String, val label: String, val icon: ImageVector,
 private val accentNames = listOf("System", "Lavender", "Blue", "Green", "Pink", "Orange", "Coral")
 private val accentSwatches = Config.ACCENTS.map { listOf(if (it == 0) 0xFFDBE2FF.toInt() else it) }
 
+/** Controls that only work through the fabricated size overlay are hidden on Android 15+. */
+private fun overlayOnly(option: Option): Option? =
+    if (Config.supportsSizeOverlays()) option else null
+
+private fun overlayOnlyGroup(title: String, options: List<Option>): Group? =
+    if (Config.supportsSizeOverlays()) Group(title, options) else null
+
 internal val pages = listOf(
     Page("Status bar", "Status", Icons.Rounded.SignalCellularAlt, listOf(
-        Group("Clock", listOf(
-            Slide("clock", "Clock size", " sp"),
+        Group("Clock", listOfNotNull(
+            overlayOnly(Slide("clock", "Clock size", " sp")),
             Toggle("seconds", "Show seconds"),
             Toggle("clockDate", "Show the date next to the clock"),
             Toggle("hideClock", "Hide the clock"),
@@ -43,22 +50,22 @@ internal val pages = listOf(
             Toggle("hideBluetooth", "Hide the Bluetooth icon"),
             Toggle("hideVpn", "Hide the VPN icon"),
         )),
-        Group("Layout", listOf(
-            Slide("height", "Height", " dp"),
-            Slide("scale", "Icon size", "%"),
-            Slide("gap", "Gap between icons", " dp"),
-            Slide("padding", "Left padding", " dp"),
-            Slide("edge", "Battery distance from edge", " dp"),
+        Group("Layout", listOfNotNull(
+            overlayOnly(Slide("height", "Height", " dp")),
+            Slide("scale", if (Config.supportsSizeOverlays()) "Icon size" else "Battery pill size", "%"),
+            overlayOnly(Slide("gap", "Gap between icons", " dp")),
+            overlayOnly(Slide("padding", "Left padding", " dp")),
+            overlayOnly(Slide("edge", "Battery distance from edge", " dp")),
         )),
         Group("Gestures", listOf(
             Toggle("doubleTapSleep", "Double tap to sleep", "Double tap the status bar to turn the screen off"),
         )),
     )),
-    Page("Shade", "Shade", Icons.Rounded.Widgets, listOf(
-        Group("Quick Settings", listOf(
+    Page("Shade", "Shade", Icons.Rounded.Widgets, listOfNotNull(
+        Group("Quick Settings", listOfNotNull(
             Pick("tileColor", "Active tile color", accentNames, accentSwatches),
             Slide("tileRadius", "Tile corner radius", " dp"),
-            Slide("qsColumns", "Columns"),
+            overlayOnly(Slide("qsColumns", "Columns")),
             Toggle("rightPullQs", "Quick Settings only from a right pull"),
             Toggle("hideTileLabels", "Hide tile labels"),
             Toggle("noTileAnim", "Disable tile animations"),
@@ -71,7 +78,7 @@ internal val pages = listOf(
             Slide("brightnessHeight", "Brightness slider thickness", "%"),
             Toggle("hideQsFooter", "Hide the bottom buttons", "Edit, power and settings"),
         )),
-        Group("Notifications", listOf(
+        overlayOnlyGroup("Notifications", listOf(
             Slide("notifRadius", "Notification corner radius", " dp"),
             Slide("headsUpTime", "Heads-up popup time", " s"),
         )),

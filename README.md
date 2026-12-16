@@ -9,12 +9,16 @@ An Xposed module for rooted Android 12 that makes SystemUI look like Android 16 
 
 ## What it does
 
-- **Status bar:** Android 16 battery, icons and font, plug-in aura, charging colors, date next to the clock, hide the clock or notification icons, double tap to sleep, sizes and spacing
-- **Quick Settings and notifications:** Google Sans Flex, tile color and shape, columns, see-through shade, custom carrier name, notification corner radius, hide the footer buttons
+- **Status bar:** Android 16 battery, icons and font, plug-in aura, charging colors, date next to the clock, hide the clock or notification icons, double tap to sleep, sizes and spacing (hidden on Android 15 and newer)
+- **Quick Settings and notifications:** Google Sans Flex, tile color and shape, columns, see-through shade, custom carrier name, notification corner radius, hide the footer buttons (columns, notification radius and heads-up time hidden on Android 15 and newer)
 - **Lock screen:** clock color, font and size, custom message, hide the lock icon, shortcuts, date or status bar
 - **Settings app:** Google Sans Flex, custom homepage title, hide search and suggestions
 - **System:** double press power for the flashlight, hide the gesture bar, animation speed
 - **Updates itself** from this repo's releases
+
+## Android 15 and newer
+
+Android 15 does not accept dimension resources in a fabricated overlay. To prevent SystemUI crashes, the app skips the overlay on Android 15 and newer. The app hides the controls that only work through that overlay: status bar height, icon gap, left padding, battery distance, status bar clock size, Quick Settings columns, notification corner radius and heads-up time. The icon size control becomes "Battery pill size" and changes only the battery pill.
 
 ## Requirements
 

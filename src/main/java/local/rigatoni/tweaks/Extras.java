@@ -23,7 +23,11 @@ final class Extras {
     private static final String BAR = "com.android.systemui.statusbar.phone.";
 
     static void hook(Context context, ClassLoader loader, SharedPreferences prefs) {
-        if (Config.on(prefs, "clockDate")) clockDate(loader);
+        final boolean seconds = Config.on(prefs, "seconds");
+        final boolean clockDate = Config.on(prefs, "clockDate");
+        if (seconds) seconds(loader);
+        if (clockDate) clockDate(loader);
+        if (seconds || clockDate) samsungClock(loader, seconds, clockDate);
         if (Config.on(prefs, "hideNotifIcons")) hideNotificationIcons(loader);
         if (Config.on(prefs, "doubleTapSleep")) doubleTapSleep(loader);
         if (Config.on(prefs, "hideQsFooter")) hideFooter(loader);
@@ -55,6 +59,58 @@ final class Extras {
         });
     }
 
+    /** One UI keeps one clock view for the time and date, and only counts seconds while the panel is open. */
+    private static void seconds(ClassLoader loader) {
+        Class<?> helper = HookUtil.find(loader, "com.android.systemui.statusbar.policy.QSClockQuickStarHelper");
+        if (helper == null) return;
+        XposedBridge.hookAllMethods(helper, "shouldShowSecondsClock", new XC_MethodHook() {
+            @Override
+            protected void beforeHookedMethod(MethodHookParam param) {
+                param.setResult(Boolean.TRUE);
+            }
+        });
+        XposedBridge.hookAllMethods(helper, "init", new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                try {
+                    XposedHelpers.callMethod(param.thisObject, "updateSecondsClockHandler");
+                } catch (Throwable t) {
+                    XposedBridge.log(t);
+                }
+            }
+        });
+    }
+
+    private static void samsungClock(ClassLoader loader, final boolean showSeconds, final boolean showDate) {
+        HookUtil.attach(loader, "com.android.systemui.statusbar.policy.QSClockIndicatorView", "notifyTimeChanged", new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                try {
+                    if (param.args.length < 1 || param.args[0] == null) return;
+                    Object sound = param.args[0];
+                    if (XposedHelpers.getBooleanField(sound, "Demo")) return;
+                    boolean withSeconds = showSeconds && XposedHelpers.getBooleanField(sound, "ShowSecondsClock");
+                    String time = withSeconds ? (String) XposedHelpers.getObjectField(sound, "TimeTextWithSeconds") : null;
+                    if (time == null || time.isEmpty()) {
+                        time = (String) XposedHelpers.getObjectField(sound, "TimeText");
+                    }
+                    if (time == null) return;
+                    String text = time;
+                    if (showDate) {
+                        String date = DateFormat.format("EEE d", new Date()).toString();
+                        View view = (View) param.thisObject;
+                        String gap = showSeconds ? " " : "  ";
+                        text = view.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+                                ? date + gap + time : time + gap + date;
+                    }
+                    ((TextView) param.thisObject).setText(text);
+                } catch (Throwable t) {
+                    XposedBridge.log(t);
+                }
+            }
+        });
+    }
+
     private static void hideNotificationIcons(ClassLoader loader) {
         HookUtil.attach(loader, BAR + "fragment.CollapsedStatusBarFragment", "shouldHideNotificationIcons", new XC_MethodHook() {
             @Override
@@ -71,6 +127,19 @@ final class Extras {
                         param.setResult(false);
                         return;
                     }
+                }
+            }
+        });
+        HookUtil.attach(loader, BAR + "LegacyNotificationIconAreaControllerImpl", "updateStatusBarIcons", new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam param) {
+                try {
+                    View icons = (View) XposedHelpers.getObjectField(param.thisObject, "mNotificationIcons");
+                    if (icons != null) icons.setVisibility(View.GONE);
+                    View keyguard = (View) XposedHelpers.getObjectField(param.thisObject, "mKeyguardStatusBarIcons");
+                    if (keyguard != null) keyguard.setVisibility(View.GONE);
+                } catch (Throwable t) {
+                    XposedBridge.log(t);
                 }
             }
         });

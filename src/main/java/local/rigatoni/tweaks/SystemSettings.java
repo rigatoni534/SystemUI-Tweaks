@@ -50,9 +50,17 @@ final class SystemSettings {
     }
 
     static boolean isStale(Context context, SharedPreferences prefs) {
-        float edge = Config.number(prefs, "edge");
-        return differs(context, "status_bar_system_icon_spacing", Config.number(prefs, "gap"))
-                || differs(context, "status_bar_padding_end", edge - Math.min(8.0f, edge));
+        if (!Config.supportsSizeOverlays()) {
+            return false;
+        }
+        try {
+            float edge = Config.number(prefs, "edge");
+            return differs(context, "status_bar_system_icon_spacing", Config.number(prefs, "gap"))
+                    || differs(context, "status_bar_padding_end", edge - Math.min(8.0f, edge));
+        } catch (Throwable th) {
+            XposedBridge.log(th);
+            return false;
+        }
     }
 
     private static boolean differs(Context context, String name, float value) {
@@ -64,6 +72,23 @@ final class SystemSettings {
     }
 
     static void applySizes(Context context, SharedPreferences prefs, boolean enable) {
+        // FabricatedOverlay on Android 15 only accepts dataType 16..31, so it cannot
+        // set dimension resources. Skip the whole overlay instead of committing a
+        // partial one that could crash SystemUI at boot (RescueParty).
+        if (!Config.supportsSizeOverlays()) {
+            if (enable) {
+                XposedBridge.log("RigatoniTweaks: size overlay skipped on Android 15+");
+            }
+            return;
+        }
+        try {
+            applySizesLocked(context, prefs, enable);
+        } catch (Throwable th) {
+            XposedBridge.log(th);
+        }
+    }
+
+    private static void applySizesLocked(Context context, SharedPreferences prefs, boolean enable) {
         float height = Config.number(prefs, "height");
         float scale = Config.number(prefs, "scale") / 100.0f;
         float padding = Config.number(prefs, "padding");
@@ -151,6 +176,9 @@ final class SystemSettings {
             blacklist.addAll(Arrays.asList(current.split(",")));
         } else {
             int id = context.getResources().getIdentifier("config_statusBarIconBlackList", "array", OWNER);
+            if (id == 0) {
+                id = context.getResources().getIdentifier("config_statusBarIconsToExclude", "array", OWNER);
+            }
             if (id != 0) {
                 blacklist.addAll(Arrays.asList(context.getResources().getStringArray(id)));
             } else {

@@ -26,11 +26,12 @@ final class SettingsApp {
             }
         };
         String activity = "com.android.settings.homepage.SettingsHomepageActivity";
-        HookUtil.attach(classLoader, activity, "onCreate", update);
-        HookUtil.attach(classLoader, activity, "onStart", update);
-        HookUtil.attach(classLoader, activity, "onResume", update);
-        HookUtil.attach(classLoader, activity, "showHomepageWithSuggestion", update);
-        XposedBridge.log("RigatoniTweaks: settings hooks ready");
+        boolean attached = false;
+        attached |= HookUtil.attach(classLoader, activity, "onCreate", update);
+        attached |= HookUtil.attach(classLoader, activity, "onStart", update);
+        attached |= HookUtil.attach(classLoader, activity, "onResume", update);
+        attached |= HookUtil.attach(classLoader, activity, "showHomepageWithSuggestion", update);
+        XposedBridge.log(attached ? "RigatoniTweaks: settings hooks ready" : "RigatoniTweaks: settings hooks NOT attached");
     }
 
     private static void updateSuggestions(Object activity) {

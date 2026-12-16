@@ -66,22 +66,36 @@ final class Fonts {
                 {"com.android.systemui.statusbar.policy.Clock", "onAttachedToWindow", "updateClock"},
                 {"com.android.systemui.statusbar.policy.VariableDateView", "onAttachedToWindow", "setText"},
                 {"com.android.keyguard.CarrierText", "onAttachedToWindow"},
+                {"com.android.systemui.statusbar.policy.QSClock", "onAttachedToWindow", "notifyTimeChanged"},
+                {"com.android.systemui.statusbar.policy.QSClockIndicatorView", "onAttachedToWindow", "notifyTimeChanged", "onConfigurationChanged"},
+                {"com.android.systemui.statusbar.policy.QSClockHeaderView", "onAttachedToWindow", "notifyTimeChanged", "onConfigurationChanged"},
         };
         for (String[] target : targets) {
-            Class<?> type = XposedHelpers.findClassIfExists(target[0], loader);
+            Class<?> type = HookUtil.find(loader, target[0]);
             if (type == null) {
                 XposedBridge.log("RigatoniTweaks: no " + target[0]);
                 continue;
             }
             for (int i = 1; i < target.length; i++) XposedBridge.hookAllMethods(type, target[i], apply);
         }
-        Class<?> meter = XposedHelpers.findClassIfExists("com.android.systemui.battery.BatteryMeterView", loader);
+        Class<?> meter = HookUtil.find(loader, "com.android.systemui.battery.BatteryMeterView");
         if (meter == null) return;
         XC_MethodHook percent = new XC_MethodHook() {
             @Override
             protected void afterHookedMethod(MethodHookParam param) {
                 try {
-                    set(XposedHelpers.getObjectField(param.thisObject, "mBatteryPercentView"));
+                    Object view = null;
+                    try {
+                        view = XposedHelpers.callMethod(param.thisObject, "getBatteryPercentView");
+                    } catch (Throwable ignored) {
+                    }
+                    if (view == null) {
+                        try {
+                            view = XposedHelpers.getObjectField(param.thisObject, "mBatteryPercentView");
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                    set(view);
                 } catch (Throwable t) {
                     XposedBridge.log(t);
                 }
