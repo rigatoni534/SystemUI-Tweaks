@@ -32,7 +32,7 @@ Other ROMs may have a different SystemUI, so some hooks might not apply there.
 
 ## Auto-update
 
-The app checks the latest release every few hours. Android asks you to confirm the first update; after the app has updated itself once, later ones install without asking. You can turn this off under **More**.
+The app checks the latest release every few hours. Allow **Install unknown apps** for it once, and updates download and install on their own. You can turn auto-update off under **More**.
 
 ## Build
 
